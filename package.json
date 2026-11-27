@@ -1,0 +1,7 @@
+{
+  "name": "navigate",
+  "version": "1.0.4",
+  "description": "编程学习导航页面",
+  "main": "index.ts",
+  "keywords": ["hydrooj", "navigate", "导航"]
+}

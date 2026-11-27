@@ -1,0 +1,157 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="medium-12 columns">
+    <div class="section nv">
+      <div class="section__header">
+        <h1 class="section__title">{{ _('编程学习导航') }}</h1>
+        <div class="section__tools">
+          {% if loggedIn %}
+          <a href="{{ url('navigate_manage') }}" class="rounded button small">
+            <span class="icon icon-edit"></span> {{ _('管理我的导航') }}
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="section__body">
+        <div class="nv-bar">
+          <input id="nv-search" class="textbox" type="search" placeholder="{{ _('在导航里搜索站点…') }}">
+          <span class="nv-hint">
+            {% if mine %}{{ _('正在展示：我的导航') }}{% else %}{{ _('正在展示：系统默认导航') }}{% endif %}
+          </span>
+        </div>
+
+        {% if canImport %}
+        <div class="nv-notice">
+          <span>{{ _('你还没有自己的导航，下面是系统默认内容。可以一键复制一份，再自由增删。') }}</span>
+          <form method="post" action="{{ url('navigate_import') }}">
+            <button type="submit" class="rounded button small primary">{{ _('复制到我的导航') }}</button>
+          </form>
+        </div>
+        {% endif %}
+
+        {% if not loggedIn %}
+        <div class="nv-notice">
+          <span>{{ _('登录后可以创建属于自己的导航页，收藏常用学习站点。') }}</span>
+          <a href="{{ url('user_login') }}" class="rounded button small primary">{{ _('登录') }}</a>
+        </div>
+        {% endif %}
+
+        {# 插件自动收录的功能入口：按当前用户权限过滤，超管额外含管理类 #}
+        {% for cat in features %}
+        <div class="nv-group" data-group>
+          <h2 class="nv-group__title">
+            {{ cat.name }}<span class="nv-group__count">{{ cat.sites|length }}</span>
+          </h2>
+          <div class="nv-grid">
+            {% for site in cat.sites %}
+            <a class="nv-card" href="{{ site.url }}" data-text="{{ site.name }}">
+              <span class="nv-ico">
+                {% if site.icon %}
+                <span class="icon icon-{{ site.icon }} nv-ico__glyph"></span>
+                {% else %}
+                <span class="nv-ico__letter">{{ site.initial }}</span>
+                {% endif %}
+              </span>
+              <span class="nv-card__body">
+                <span class="nv-card__name">{{ site.name }}</span>
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+
+        {% for cat in categories %}
+        <div class="nv-group" data-group>
+          <h2 class="nv-group__title">
+            {{ cat.name }}<span class="nv-group__count">{{ cat.sites|length }}</span>
+          </h2>
+          {% if cat.description %}<p class="nv-group__desc">{{ cat.description }}</p>{% endif %}
+          <div class="nv-grid">
+            {% for site in cat.sites %}
+            <a class="nv-card" href="{{ site.url }}" target="_blank" rel="noopener noreferrer"
+               data-text="{{ site.name }} {{ site.description }}">
+              <span class="nv-ico">
+                <span class="nv-ico__letter">{{ site.initial }}</span>
+                {% if site.iconUrl %}
+                <img src="{{ site.iconUrl }}" alt="" loading="lazy" onerror="this.style.display='none'">
+                {% endif %}
+              </span>
+              <span class="nv-card__body">
+                <span class="nv-card__name">{{ site.name }}</span>
+                {% if site.description %}<span class="nv-card__desc">{{ site.description }}</span>{% endif %}
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+
+        {% if features|length or categories|length %}
+          <p id="nv-empty" class="text-muted" style="display:none;">{{ _('没有匹配的站点') }}</p>
+        {% else %}
+          <p class="text-muted">{{ _('还没有导航内容。管理员可在「控制面板 → 导航管理」里维护系统默认导航。') }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .nv .section__body { padding: 16px 18px 22px; }
+  .nv-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .nv-bar .textbox { max-width: 320px; }
+  .nv-hint { font-size: 12.5px; color: #98a2b3; }
+  .nv-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+               padding: 10px 14px; margin-bottom: 16px; border: 1px solid #ffe08a; background: #fffdf3;
+               border-radius: 8px; font-size: 13px; color: #7a5c00; }
+  .nv-group { margin-bottom: 22px; }
+  .nv-group__title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700;
+                     color: #1f2d3d; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid #eef1f5; }
+  .nv-group__count { font-size: 12px; font-weight: 400; color: #98a2b3; background: #f2f4f7;
+                     border-radius: 999px; padding: 1px 8px; }
+  .nv-group__desc { margin: 0 0 10px; font-size: 12.5px; color: #98a2b3; }
+  .nv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .nv-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #eceef2;
+             border-radius: 10px; background: #fff; text-decoration: none; color: inherit;
+             transition: box-shadow .18s, transform .18s, border-color .18s; }
+  .nv-card:hover { box-shadow: 0 6px 16px rgba(31, 45, 92, .13); transform: translateY(-2px); border-color: #d7e0ef; }
+  .nv-ico { position: relative; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px;
+            background: #eef3ff; overflow: hidden; display: block; }
+  .nv-ico__letter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                    font-size: 14px; font-weight: 700; color: #3b6ef5; }
+  .nv-ico img { position: absolute; inset: 0; width: 32px; height: 32px; object-fit: cover; background: #fff; }
+  .nv-ico__glyph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                   font-size: 16px; color: #3b6ef5; }
+  .nv-card__body { min-width: 0; display: flex; flex-direction: column; }
+  .nv-card__name { font-size: 13.5px; font-weight: 600; color: #1f2d3d; overflow: hidden;
+                   text-overflow: ellipsis; white-space: nowrap; }
+  .nv-card__desc { font-size: 11.5px; color: #98a2b3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+
+<script>
+  (function () {
+    var input = document.getElementById('nv-search');
+    if (!input) return;
+    var empty = document.getElementById('nv-empty');
+    input.addEventListener('input', function () {
+      var kw = input.value.trim().toLowerCase();
+      var groups = document.querySelectorAll('[data-group]');
+      for (var i = 0; i < groups.length; i++) {
+        var cards = groups[i].querySelectorAll('.nv-card');
+        var shown = 0;
+        for (var j = 0; j < cards.length; j++) {
+          var text = (cards[j].getAttribute('data-text') || '').toLowerCase();
+          var hit = !kw || text.indexOf(kw) >= 0;
+          cards[j].style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        }
+        groups[i].style.display = shown ? '' : 'none';
+      }
+      if (empty) empty.style.display = kw ? '' : 'none';
+    });
+  }());
+</script>
+{% endblock %}

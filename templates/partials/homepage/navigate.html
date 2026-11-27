@@ -1,0 +1,63 @@
+{#
+  首页「编程学习导航」模块
+  在 控制面板 → 系统设置 → hydrooj.homepage 里加一项 `navigate: 8` 启用（数字是显示的站点条数上限）。
+#}
+<div class="section nv-hp">
+  <div class="section__header">
+    <h1 class="section__title">{{ _('编程学习导航') }}</h1>
+    <div class="section__tools">
+      {% if payload.loggedIn %}
+      <a href="{{ url('navigate_manage') }}" class="rounded button small">{{ _('管理我的导航') }}</a>
+      {% endif %}
+      <a href="{{ url('navigate') }}" class="rounded button small primary">{{ _('全部导航') }}</a>
+    </div>
+  </div>
+  <div class="section__body">
+    {% if payload.categories|length %}
+      {% if not payload.mine %}
+      <p class="nv-hp__hint">{{ _('以下为系统默认导航；登录后可以复制一份，换成你自己的常用站点。') }}</p>
+      {% endif %}
+      {% for cat in payload.categories %}
+      <div class="nv-hp__group">
+        <span class="nv-hp__cat">{{ cat.name }}</span>
+        <div class="nv-hp__grid">
+          {% for site in cat.sites %}
+          <a class="nv-hp__item" href="{{ site.url }}" target="_blank" rel="noopener noreferrer" title="{{ site.description }}">
+            <span class="nv-hp__ico">
+              <span class="nv-hp__letter">{{ site.initial }}</span>
+              {% if site.iconUrl %}
+              <img src="{{ site.iconUrl }}" alt="" loading="lazy" onerror="this.style.display='none'">
+              {% endif %}
+            </span>
+            <span class="nv-hp__name">{{ site.name }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted">{{ _('还没有导航内容。登录后可以在「我的导航」里添加常用站点。') }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .nv-hp .section__body { padding: 14px 18px 18px; }
+  .nv-hp__hint { font-size: 12.5px; color: #98a2b3; margin: 0 0 12px; }
+  .nv-hp__group { margin-bottom: 14px; }
+  .nv-hp__group:last-child { margin-bottom: 0; }
+  .nv-hp__cat { display: block; font-size: 12px; font-weight: 700; color: #6b7686;
+                letter-spacing: .04em; margin-bottom: 6px; }
+  .nv-hp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+  .nv-hp__item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid #eceef2;
+                 border-radius: 8px; background: #fff; text-decoration: none; color: inherit;
+                 transition: box-shadow .18s, transform .18s; }
+  .nv-hp__item:hover { box-shadow: 0 5px 14px rgba(31, 45, 92, .13); transform: translateY(-2px); }
+  .nv-hp__ico { position: relative; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 6px;
+                background: #eef3ff; overflow: hidden; display: block; }
+  .nv-hp__letter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                   font-size: 12px; font-weight: 700; color: #3b6ef5; }
+  .nv-hp__ico img { position: absolute; inset: 0; width: 24px; height: 24px; object-fit: cover; background: #fff; }
+  .nv-hp__name { font-size: 12.5px; font-weight: 600; color: #1f2d3d; overflow: hidden;
+                 text-overflow: ellipsis; white-space: nowrap; }
+</style>
