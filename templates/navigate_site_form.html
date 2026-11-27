@@ -1,0 +1,97 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="medium-8 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">
+          {% if site %}{{ _('编辑网站') }}{% else %}{{ _('添加网站') }}{% endif %}
+        </h1>
+      </div>
+      <form method="post" action="{{ url(routes.siteSubmit) }}">
+        <div class="section__body">
+          {% if site %}
+          <input type="hidden" name="id" value="{{ site._id }}">
+          <input type="hidden" name="op" value="update">
+          {% else %}
+          <input type="hidden" name="op" value="create">
+          {% endif %}
+
+          {% if not hasCategory %}
+          <p class="nv-warn">
+            {{ _('还没有任何分类，请先') }}
+            <a href="{{ url(routes.catAdd) }}">{{ _('添加分类') }}</a>
+            {{ _('再来添加网站。') }}
+          </p>
+          {% endif %}
+
+          <p>
+            <label>
+              {{ _('所属分类') }} <span class="text-red">*</span>
+              <select name="categoryId" class="select" required>
+                {% for cat in categories %}
+                <option value="{{ cat._id }}"{% if cat.selected %} selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </p>
+          <p>
+            <label>
+              {{ _('网站名称') }} <span class="text-red">*</span>
+              <input type="text" name="name" class="textbox" required maxlength="60"
+                     placeholder="{{ _('例如：洛谷') }}" value="{% if site %}{{ site.name }}{% endif %}">
+            </label>
+          </p>
+          <p>
+            <label>
+              {{ _('网址') }} <span class="text-red">*</span>
+              <input type="text" name="url" class="textbox" required
+                     placeholder="https://www.luogu.com.cn" value="{% if site %}{{ site.url }}{% endif %}">
+            </label>
+            <span class="text-muted">{{ _('可以只填域名，会自动补上 https://') }}</span>
+          </p>
+          <p>
+            <label>
+              {{ _('简介') }}
+              <input type="text" name="description" class="textbox" maxlength="120"
+                     placeholder="{{ _('可留空') }}" value="{% if site %}{{ site.description }}{% endif %}">
+            </label>
+          </p>
+          <p>
+            <label>
+              {{ _('自定义图标地址') }}
+              <input type="text" name="icon" class="textbox"
+                     placeholder="{{ _('留空则自动使用该网站自己的 favicon') }}" value="{% if site %}{{ site.icon }}{% endif %}">
+            </label>
+          </p>
+          <p>
+            <label>
+              {{ _('排序') }}
+              <input type="number" name="order" class="textbox" style="max-width:160px;"
+                     value="{% if site %}{{ site.order }}{% else %}0{% endif %}">
+            </label>
+            <span class="text-muted">{{ _('数字越小越靠前') }}</span>
+          </p>
+          <p>
+            <label class="checkbox">
+              <input type="checkbox" name="active" value="true"
+                     {% if not site %}checked{% elif site.active !== false %}checked{% endif %}>
+              {{ _('启用（停用后访客看不到）') }}
+            </label>
+          </p>
+        </div>
+        <div class="section__footer">
+          <button type="submit" class="rounded primary button">{{ _('保存') }}</button>
+          <a href="{{ url(routes.base) }}" class="rounded button">{{ _('取消') }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .nv-warn { padding: 10px 14px; border: 1px solid #ffe08a; background: #fffdf3;
+             border-radius: 8px; font-size: 13px; color: #7a5c00; }
+</style>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="medium-12 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">
+          {% if isSystem %}{{ _('系统默认导航管理') }}{% else %}{{ _('我的导航管理') }}{% endif %}
+        </h1>
+        <div class="section__tools">
+          <a href="{{ url('navigate') }}" class="rounded button small">{{ _('查看导航页') }}</a>
+          <a href="{{ url(routes.catAdd) }}" class="rounded button small">{{ _('添加分类') }}</a>
+          <a href="{{ url(routes.siteAdd) }}" class="rounded button small primary">{{ _('添加网站') }}</a>
+        </div>
+      </div>
+      <div class="section__body">
+        <p class="nv-scope">
+          {% if isSystem %}
+          {{ _('这里维护的是「系统默认导航」：未登录访客看到的、以及新用户可一键复制的模板。') }}
+          {% else %}
+          {{ _('这里是你自己的导航，只有你能看到。去') }}
+          <a href="{{ url('navigate') }}">{{ _('导航页') }}</a>
+          {{ _('看看效果。') }}
+          {% endif %}
+        </p>
+        <p class="text-muted">
+          {{ _('分类') }} {{ categoryCount }} {{ _('个') }} · {{ _('网站') }} {{ siteCount }} {{ _('个') }}
+        </p>
+
+        <h3 class="nv-h3">{{ _('分类') }}</h3>
+        {% if categories|length %}
+        <div class="table-wrap">
+          <table class="data-table" id="nv-cats">
+            <thead>
+              <tr>
+                <th>{{ _('排序') }}</th>
+                <th>{{ _('名称') }}</th>
+                <th>{{ _('说明') }}</th>
+                <th>{{ _('状态') }}</th>
+                <th>{{ _('操作') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat in categories %}
+              <tr>
+                <td>{{ cat.order }}</td>
+                <td>{{ cat.name }}</td>
+                <td>{{ cat.description }}</td>
+                <td>
+                  {% if cat.active === false %}<span class="badge">{{ _('已停用') }}</span>
+                  {% else %}<span class="badge success">{{ _('已启用') }}</span>{% endif %}
+                </td>
+                <td class="nv-ops">
+                  <a href="{{ url(routes.catEdit, id=cat._id) }}" class="rounded button small">{{ _('编辑') }}</a>
+                  <form method="post" action="{{ url(routes.catSubmit) }}">
+                    <input type="hidden" name="op" value="delete">
+                    <input type="hidden" name="id" value="{{ cat._id }}">
+                    <button type="submit" class="rounded button small"
+                            onclick="return confirm('确定删除该分类？分类下的网站会一并删除。')">{{ _('删除') }}</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted">{{ _('还没有分类，先添加一个分类再往里加网站。') }}</p>
+        {% endif %}
+
+        <h3 class="nv-h3">{{ _('网站') }}</h3>
+        {% if sites|length %}
+        <div class="table-wrap">
+          <table class="data-table" id="nv-sites">
+            <thead>
+              <tr>
+                <th>{{ _('排序') }}</th>
+                <th>{{ _('名称') }}</th>
+                <th>{{ _('网址') }}</th>
+                <th>{{ _('分类') }}</th>
+                <th>{{ _('状态') }}</th>
+                <th>{{ _('操作') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for site in sites %}
+              <tr>
+                <td>{{ site.order }}</td>
+                <td>{{ site.name }}</td>
+                <td><a href="{{ site.url }}" target="_blank" rel="noopener noreferrer">{{ site.url }}</a></td>
+                <td>{{ site.catName }}</td>
+                <td>
+                  {% if site.active === false %}<span class="badge">{{ _('已停用') }}</span>
+                  {% else %}<span class="badge success">{{ _('已启用') }}</span>{% endif %}
+                </td>
+                <td class="nv-ops">
+                  <a href="{{ url(routes.siteEdit, id=site._id) }}" class="rounded button small">{{ _('编辑') }}</a>
+                  <form method="post" action="{{ url(routes.siteSubmit) }}">
+                    <input type="hidden" name="op" value="delete">
+                    <input type="hidden" name="id" value="{{ site._id }}">
+                    <button type="submit" class="rounded button small"
+                            onclick="return confirm('确定删除该网站？')">{{ _('删除') }}</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted">{{ _('还没有网站。') }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .nv-scope { font-size: 13px; color: #5b6472; background: #f7f9fc; border: 1px solid #eceef2;
+              border-radius: 8px; padding: 10px 14px; }
+  .nv-h3 { font-size: 14.5px; font-weight: 700; color: #1f2d3d; margin: 20px 0 8px; }
+  .nv-ops { white-space: nowrap; }
+  .nv-ops form { display: inline-block; margin: 0 0 0 6px; }
+
+  /* 「操作」列里的删除按钮看不见，是因为：
+     主题的 .data-table 是 table-layout:fixed（每列平分宽度）+ td 有 overflow:hidden。
+     「网站」表有 6 列，操作列只分到约 1/6（实测 104px），里面放不下「编辑 + 删除」两个按钮
+     （各 52px + 间距），后面的「删除」被挤到单元格外面，overflow:hidden 一裁就没了。
+     注意：主题前端脚本会把 thead 拆到另一张表做吸顶表头，
+     所以列宽要同时写在「表头表」和「数据表第一行」上，否则两边列宽会对不齐；
+     数据表里没有 th（thead 已被搬走），所以要写在 tbody 第一行的 td 上。 */
+  .table-wrap .section__table-header th:last-child,
+  #nv-cats tbody tr:first-child td:last-child,
+  #nv-sites tbody tr:first-child td:last-child { width: 150px; }
+
+  .nv-ops .button.small {
+    display: inline-block;
+    height: 30px;
+    line-height: 28px;   /* 高度 - 2px 边框：和主题同一套居中算法，文字才不偏 */
+    padding: 0 12px;
+    font-size: 13px;
+    margin: 0;
+  }
+</style>
+{% endblock %}

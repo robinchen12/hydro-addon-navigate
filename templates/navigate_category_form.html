@@ -1,0 +1,59 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="medium-8 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">
+          {% if category %}{{ _('编辑分类') }}{% else %}{{ _('添加分类') }}{% endif %}
+        </h1>
+      </div>
+      <form method="post" action="{{ url(routes.catSubmit) }}">
+        <div class="section__body">
+          {% if category %}
+          <input type="hidden" name="id" value="{{ category._id }}">
+          <input type="hidden" name="op" value="update">
+          {% else %}
+          <input type="hidden" name="op" value="create">
+          {% endif %}
+
+          <p>
+            <label>
+              {{ _('分类名称') }} <span class="text-red">*</span>
+              <input type="text" name="name" class="textbox" required maxlength="60"
+                     placeholder="{{ _('例如：学习资源') }}" value="{% if category %}{{ category.name }}{% endif %}">
+            </label>
+          </p>
+          <p>
+            <label>
+              {{ _('分类说明') }}
+              <input type="text" name="description" class="textbox" maxlength="120"
+                     placeholder="{{ _('可留空，显示在分类标题下方') }}" value="{% if category %}{{ category.description }}{% endif %}">
+            </label>
+          </p>
+          <p>
+            <label>
+              {{ _('排序') }}
+              <input type="number" name="order" class="textbox" style="max-width:160px;"
+                     value="{% if category %}{{ category.order }}{% else %}0{% endif %}">
+            </label>
+            <span class="text-muted">{{ _('数字越小越靠前') }}</span>
+          </p>
+          <p>
+            <label class="checkbox">
+              <input type="checkbox" name="active" value="true"
+                     {% if not category %}checked{% elif category.active !== false %}checked{% endif %}>
+              {{ _('启用（停用后访客看不到）') }}
+            </label>
+          </p>
+        </div>
+        <div class="section__footer">
+          <button type="submit" class="rounded primary button">{{ _('保存') }}</button>
+          <a href="{{ url(routes.base) }}" class="rounded button">{{ _('取消') }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
